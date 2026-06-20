@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iOS Style Stopwatch</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+
+body{
+    background:#000;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+}
+
+.container{
+    text-align:center;
+    width:90%;
+    max-width:500px;
+}
+
+#display{
+    font-size:5rem;
+    font-weight:200;
+    margin-bottom:40px;
+    letter-spacing:2px;
+}
+
+.buttons{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+button{
+    width:90px;
+    height:90px;
+    border-radius:50%;
+    border:none;
+    cursor:pointer;
+    font-size:16px;
+    color:white;
+}
+
+.start{
+    background:#1f6f2f;
+}
+
+.pause{
+    background:#8b5a00;
+}
+
+.reset{
+    background:#333;
+}
+
+.lap{
+    background:#1c1c1e;
+}
+
+#laps{
+    margin-top:40px;
+    max-height:250px;
+    overflow-y:auto;
+    text-align:left;
+}
+
+#laps li{
+    list-style:none;
+    padding:12px;
+    border-bottom:1px solid #222;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div id="display">00:00.000</div>
+
+    <div class="buttons">
+        <button class="lap" onclick="recordLap()">Lap</button>
+        <button class="start" onclick="startStopwatch()">Start</button>
+        <button class="pause" onclick="pauseStopwatch()">Pause</button>
+        <button class="reset" onclick="resetStopwatch()">Reset</button>
+    </div>
+
+    <ul id="laps"></ul>
+
+</div>
+
+<script>
+let startTime;
+let elapsedTime = 0;
+let timerInterval;
+
+function updateDisplay() {
+    let time = elapsedTime;
+
+    let minutes = Math.floor(time / 60000);
+    let seconds = Math.floor((time % 60000) / 1000);
+    let milliseconds = time % 1000;
+
+    document.getElementById("display").textContent =
+        String(minutes).padStart(2, '0') + ":" +
+        String(seconds).padStart(2, '0') + "." +
+        String(milliseconds).padStart(3, '0');
+}
+
+function startStopwatch() {
+    startTime = Date.now() - elapsedTime;
+
+    timerInterval = setInterval(() => {
+        elapsedTime = Date.now() - startTime;
+        updateDisplay();
+    }, 10);
+}
+
+function pauseStopwatch() {
+    clearInterval(timerInterval);
+}
+
+function resetStopwatch() {
+    clearInterval(timerInterval);
+    elapsedTime = 0;
+    updateDisplay();
+    document.getElementById("laps").innerHTML = "";
+}
+
+function recordLap() {
+    if(elapsedTime === 0) return;
+
+    const lap = document.createElement("li");
+    lap.textContent = document.getElementById("display").textContent;
+    document.getElementById("laps").appendChild(lap);
+}
+
+updateDisplay();
+</script>
+
+</body>
+</html>
